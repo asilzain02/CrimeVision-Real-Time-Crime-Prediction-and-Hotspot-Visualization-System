@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🇮🇳 India Crime Prediction Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- this is comment Leaflet.js -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- this is comment  Leaflet.heat plugin -->
+  <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+  <!-- this is comment  Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ── HEADER ─────────────────────────────────────────── -->
+<header>
+  <div class="header-left">
+    <span class="flag">🇮🇳</span>
+    <div>
+      <h1>Crime Prediction System</h1>
+      <p class="subtitle">Real-Time Hotspot Detection · Indian Cities</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="live-badge">● LIVE</div>
+    <div id="clock" class="clock"></div>
+  </div>
+</header>
+
+<!-- ── TOP STATS ──────────────────────────────────────── -->
+<section class="stats-bar" id="statsBar">
+  <div class="stat-card" id="statTotal">
+    <div class="stat-icon">🔢</div>
+    <div><div class="stat-value" id="totalCrimes">--</div><div class="stat-label">Total Crimes</div></div>
+  </div>
+  <div class="stat-card" id="statTop">
+    <div class="stat-icon">⚠️</div>
+    <div><div class="stat-value" id="topCrime">--</div><div class="stat-label">Most Common</div></div>
+  </div>
+  <div class="stat-card" id="statHotspots">
+    <div class="stat-icon">🔥</div>
+    <div><div class="stat-value" id="hotspotCount">--</div><div class="stat-label">Hotspot Zones</div></div>
+  </div>
+  <div class="stat-card" id="statRisk">
+    <div class="stat-icon">🎯</div>
+    <div><div class="stat-value" id="riskScore">--</div><div class="stat-label">Avg Risk Score</div></div>
+  </div>
+</section>
+
+<!-- ── FILTERS ────────────────────────────────────────── -->
+<section class="filters">
+  <label>City
+    <select id="filterCity" onchange="applyFilters()">
+      <option value="all">All Cities</option>
+      <option value="Mumbai">Mumbai</option>
+      <option value="Delhi">Delhi</option>
+      <option value="Bengaluru">Bengaluru</option>
+      <option value="Chennai">Chennai</option>
+      <option value="Hyderabad">Hyderabad</option>
+      <option value="Kolkata">Kolkata</option>
+      <option value="Pune">Pune</option>
+      <option value="Ahmedabad">Ahmedabad</option>
+      <option value="Jaipur">Jaipur</option>
+    </select>
+  </label>
+  <label>Crime Type
+    <select id="filterCrime" onchange="applyFilters()">
+      <option value="all">All Types</option>
+      <option value="Theft">Theft</option>
+      <option value="Chain Snatching">Chain Snatching</option>
+      <option value="Robbery">Robbery</option>
+      <option value="Assault">Assault</option>
+      <option value="Burglary">Burglary</option>
+      <option value="Cyber Crime">Cyber Crime</option>
+      <option value="Eve Teasing">Eve Teasing</option>
+      <option value="Vehicle Theft">Vehicle Theft</option>
+      <option value="Pickpocketing">Pickpocketing</option>
+      <option value="Drug Offense">Drug Offense</option>
+      <option value="Murder">Murder</option>
+    </select>
+  </label>
+  <label>Layer
+    <select id="filterLayer" onchange="applyFilters()">
+      <option value="heatmap">Heatmap</option>
+      <option value="clusters">Clusters</option>
+      <option value="hotspots">Hotspots Only</option>
+    </select>
+  </label>
+  <label>Simulate Real-Time
+    <button id="simBtn" class="btn-sim" onclick="toggleSimulation()">▶ Start</button>
+  </label>
+</section>
+
+<!-- ── MAIN LAYOUT ────────────────────────────────────── -->
+<main class="main-layout">
+
+  <!-- MAP -->
+  <div class="map-container">
+    <div id="map"></div>
+    <div class="map-legend">
+      <b>Legend</b>
+      <span class="dot critical"></span> Critical
+      <span class="dot high"></span> High
+      <span class="dot medium"></span> Medium
+      <span class="dot low"></span> Low
+    </div>
+  </div>
+
+  <!-- SIDE PANEL -->
+  <aside class="side-panel">
+
+    <!-- Prediction Form -->
+    <div class="card">
+      <h3>🎯 Predict Crime Risk</h3>
+      <div class="form-row">
+        <label>Latitude <input type="number" id="pLat" value="19.07" step="0.001" /></label>
+        <label>Longitude <input type="number" id="pLon" value="72.87" step="0.001" /></label>
+      </div>
+      <div class="form-row">
+        <label>Hour (0-23) <input type="number" id="pHour" value="22" min="0" max="23" /></label>
+        <label>Month (1-12) <input type="number" id="pMonth" value="3" min="1" max="12" /></label>
+      </div>
+      <div class="form-row">
+        <label>Day of Week
+          <select id="pDay">
+            <option value="0">Monday</option>
+            <option value="1">Tuesday</option>
+            <option value="2">Wednesday</option>
+            <option value="3">Thursday</option>
+            <option value="4">Friday</option>
+            <option value="5" selected>Saturday</option>
+            <option value="6">Sunday</option>
+          </select>
+        </label>
+      </div>
+      <button class="btn-primary" onclick="runPrediction()">🔮 Predict</button>
+      <div id="predResult" class="pred-result hidden"></div>
+    </div>
+
+    <!-- Hotspot Table -->
+    <div class="card">
+      <h3>🔥 Top Hotspot Zones</h3>
+      <table class="hotspot-table">
+        <thead><tr><th>#</th><th>City / Area</th><th>Crimes</th><th>Risk</th></tr></thead>
+        <tbody id="hotspotTableBody">
+          <tr><td colspan="4" class="loading">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </aside>
+</main>
+
+<!-- ── CHARTS ROW ─────────────────────────────────────── -->
+<section class="charts-row">
+  <div class="chart-card">
+    <h3>📊 Crimes by Hour</h3>
+    <canvas id="hourChart"></canvas>
+  </div>
+  <div class="chart-card">
+    <h3>🗓️ Crimes by Day</h3>
+    <canvas id="dayChart"></canvas>
+  </div>
+  <div class="chart-card">
+    <h3>🥧 Crime Type Distribution</h3>
+    <canvas id="typeChart"></canvas>
+  </div>
+</section>
+
+<!-- ── RECENT CRIMES TICKER ───────────────────────────── -->
+<section class="ticker-section">
+  <span class="ticker-label">🚨 RECENT</span>
+  <div class="ticker" id="ticker">Loading…</div>
+</section>
+
+<!-- ── CRIME PATTERN RULES (Apriori – Technique #3) ────── -->
+<section class="rules-section" id="rulesSection">
+  <div class="rules-header">
+    <h2>🔗 Crime Pattern Rules
+      <span class="rules-badge">Apriori Algorithm</span>
+    </h2>
+    <div class="rules-controls">
+      <select id="ruleCity" onchange="loadRules()">
+        <option value="all">All Cities</option>
+        <option value="Mumbai">Mumbai</option>
+        <option value="Delhi">Delhi</option>
+        <option value="Bengaluru">Bengaluru</option>
+        <option value="Chennai">Chennai</option>
+        <option value="Hyderabad">Hyderabad</option>
+        <option value="Kolkata">Kolkata</option>
+        <option value="Pune">Pune</option>
+        <option value="Ahmedabad">Ahmedabad</option>
+        <option value="Jaipur">Jaipur</option>
+      </select>
+      <button class="btn-rules" onclick="loadRules()">🔄 Refresh</button>
+    </div>
+  </div>
+  <p class="rules-intro">
+    Patterns discovered by the Apriori algorithm — combinations of location,
+    city, and crime type that frequently occur together.
+  </p>
+  <div class="rules-grid" id="rulesGrid">
+    <div class="rules-loading">⏳ Loading patterns…</div>
+  </div>
+</section>
+
+<!-- ── REAL DATASET SOURCES ───────────────────────────── -->
+<!-- <section class="sources-section">
+  <h3>📂 Real Indian Crime Dataset Sources</h3>
+  <div class="sources-grid">
+    <a class="source-card" href="https://www.kaggle.com/datasets/sudhanvahg/indian-crimes-dataset" target="_blank">
+      <div class="src-icon">📦</div>
+      <div><b>Kaggle – Indian Crimes Dataset</b><br><small>Geo-tagged crime records with lat/lon</small></div>
+    </a>
+    <a class="source-card" href="https://www.kaggle.com/datasets/rajanand/crime-in-india" target="_blank">
+      <div class="src-icon">📊</div>
+      <div><b>Kaggle – NCRB Crime in India</b><br><small>State-wise 2001–2022 (40+ factors, 75+ CSVs)</small></div>
+    </a>
+    <a class="source-card" href="https://www.data.gov.in/dataset-group-name/Crime%20Statistics" target="_blank">
+      <div class="src-icon">🏛️</div>
+      <div><b>data.gov.in – Official NCRB Stats</b><br><small>Government open data portal</small></div>
+    </a>
+    <a class="source-card" href="https://data.opencity.in/dataset?tags=Crime" target="_blank">
+      <div class="src-icon">🏙️</div>
+      <div><b>OpenCity – Mumbai & Bengaluru 2023</b><br><small>City-level FIR data</small></div>
+    </a>
+    <a class="source-card" href="https://ncrb.gov.in/crime-in-india-year-2022" target="_blank">
+      <div class="src-icon">📋</div>
+      <div><b>NCRB Official – Crime in India 2022</b><br><small>PDF + CSV reports</small></div>
+    </a>
+  </div>
+</section> -->
+
+<script src="script.js"></script>
+</body>
+</html>

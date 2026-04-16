@@ -1,0 +1,32 @@
+# ── India Crime Prediction System – Requirements ──────────────────────────────
+#
+# Install all:
+#   pip install -r requirements.txt
+#
+# Or manually:
+#   pip install fastapi uvicorn scikit-learn pandas numpy folium joblib mlxtend
+
+# Web Framework
+fastapi==0.111.0
+uvicorn[standard]==0.29.0
+
+# Machine Learning
+scikit-learn==1.4.2
+pandas==2.2.2
+numpy==1.26.4
+
+# Map Visualization
+folium==0.16.0
+
+# Serialization
+joblib==1.4.2
+
+# Association Rule Mining (Technique #3 – Apriori)
+mlxtend>=0.23.0
+
+# Optional – Jupyter notebook support
+notebook==7.2.0
+ipykernel==6.29.4
+
+# Optional – Streamlit dashboard (advanced)
+# streamlit==1.35.0
