@@ -94,7 +94,8 @@ python train_model.py
 
 ```bash
 cd backend
-uvicorn main:app --reload --port 8000
+# uvicorn main:app --reload --port 8000
+uvicorn backend.main:app --host 0.0.0.0 --port 8000
 # → Server at http://localhost:8000
 # → Docs at http://localhost:8000/docs
 ```
