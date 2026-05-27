@@ -19,6 +19,7 @@ Run:
 import os, sys, json
 from datetime import datetime
 
+
 # ── allow importing sibling modules ──────────────────────────────────────────
 sys.path.insert(0, os.path.dirname(__file__))
 
@@ -26,6 +27,7 @@ import pandas as pd
 
 try:
     from fastapi import FastAPI, Query, HTTPException
+    from fastapi.staticfiles import StaticFiles
     from fastapi.middleware.cors import CORSMiddleware
     from fastapi.responses import HTMLResponse, JSONResponse
     from pydantic import BaseModel
@@ -65,6 +67,7 @@ if HAS_FASTAPI:
         description="Real-time crime prediction and hotspot detection for Indian cities.",
         version="1.0.0",
     )
+    app.mount("/", StaticFiles(directory="frontend", html=True), name="frontend")
 
     app.add_middleware(
         CORSMiddleware,

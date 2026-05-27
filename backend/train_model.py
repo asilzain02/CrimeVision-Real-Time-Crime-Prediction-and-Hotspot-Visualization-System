@@ -265,3 +265,76 @@ if __name__ == "__main__":
     save_model(model, le)
 
     print("\n✅ Training Complete")
+
+
+
+    #DATASET EVALUATION
+# [DATA] Loaded 40160 rows
+# Before cleaning: 40160
+
+# Missing values BEFORE cleaning:
+# crime_type                  0
+# latitude                    0
+# longitude                   0
+# date                        0
+# time                    24332
+# location_description        0
+# city                        0
+# dtype: int64
+# Invalid datetime rows: 0
+# After preprocessing: 40160
+# Final dataset size: 40160
+# [TRAIN] Training samples: 32128 | Test samples: 8032
+
+# [EVAL] Accuracy: 0.1931
+
+# [EVAL] Classification Report:
+#                      precision    recall  f1-score   support
+
+#               Arson       0.52      0.54      0.53       379
+#             Assault       0.17      0.16      0.16       383
+#            Burglary       0.11      0.08      0.09       396
+#      Counterfeiting       0.07      0.07      0.07       374
+#          Cybercrime       0.10      0.10      0.10       380
+#   Domestic Violence       0.16      0.17      0.16       386
+#        Drug Offense       0.09      0.09      0.09       378
+#           Extortion       0.07      0.07      0.07       375
+#     Firearm Offense       0.53      0.51      0.52       386
+#               Fraud       0.09      0.09      0.09       393
+#            Homicide       0.07      0.07      0.07       382
+#      Identity Theft       0.16      0.16      0.16       384
+#  Illegal Possession       0.10      0.12      0.11       379
+#          Kidnapping       0.07      0.06      0.07       384
+# Public Intoxication       0.08      0.09      0.08       382
+#             Robbery       0.18      0.17      0.18       386
+#      Sexual Assault       0.18      0.15      0.16       383
+#         Shoplifting       0.09      0.09      0.09       372
+#   Traffic Violation       1.00      1.00      1.00       383
+#           Vandalism       0.08      0.08      0.08       395
+#    Vehicle - Stolen       0.16      0.19      0.17       372
+
+#            accuracy                           0.19      8032
+#           macro avg       0.19      0.19      0.19      8032
+#        weighted avg       0.19      0.19      0.19      8032
+
+
+# [FEATURE IMPORTANCE]
+# location_enc     0.486145
+# location_freq    0.283149
+# location_time    0.163115
+# time_block       0.006507
+# lat_grid         0.006384
+# longitude        0.006310
+# latitude         0.006231
+# day_of_week      0.006212
+# is_peak_hour     0.006164
+# city_enc         0.006113
+# month            0.006056
+# lon_grid         0.006020
+# hour             0.005839
+# is_late_night    0.005755
+# dtype: float32
+
+# [SAVE] Model saved successfully
+
+# ✅ Training Complete
